@@ -5,7 +5,7 @@ An experimental compatibility project by [Redpandaboss09](https://github.com/Red
 
 I wanted a way to develop Music Channel features without moving a hard drive between my PC and PS2. This build boots PS2 Linux from a virtual HDD, reaches the English Navigator menus and plays music from the HDD while I test changes to the interface.
 
-[Build notes](BUILD.md) Â· [Emulator patch](patches/pcsx2.patch) Â· [Loader patch](patches/kernelreloaded.patch) Â· [Playback data](results/playback.csv)
+[Build notes](BUILD.md) [Emulator patch](patches/pcsx2.patch) [Loader patch](patches/kernelreloaded.patch) [Playback data](results/playback.csv)
 
 The [Music Channel artwork project](https://github.com/Redpandaboss09/open-bn/tree/Redpandaboss09/music-channel-artwork) is a separate set of Navigator scripts.
 
