@@ -1,0 +1,13 @@
+/pcsx2/
+/kernelreloaded/
+*.raw
+*.elf
+*.bin
+*.log
+*.zip
+*.exe
+*.dll
+*.iso
+*.pcm
+/private/
+__pycache__/

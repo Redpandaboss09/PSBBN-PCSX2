@@ -1,0 +1,50 @@
+diff --git a/TGE/sbios/sound.c b/TGE/sbios/sound.c
+index 6f98148..bd07e15 100644
+--- a/TGE/sbios/sound.c
++++ b/TGE/sbios/sound.c
+@@ -509,10 +509,41 @@ int sbcall_soundtranscallback(tge_sbcall_rpc_arg_t *carg)
+ 
+ int sbcall_soundremote(tge_sbcall_rpc_arg_t *carg)
+ {
+-	if (!soundInitialized) {
++	tge_sbcall_soundremote_arg_t *arg = (tge_sbcall_soundremote_arg_t *) carg->sbarg;
++	if (!soundInitialized || !arg) {
+ 		return -1;
+-	} /* TBD: Is this complete? */
+-	carg = carg;
+-	return -1;
++	}
++	/* The ROM SDR server lacks the BB sequence API. Relay those packets
++	   synchronously over the EE serial console to the local mixer. */
++	if (arg->command >= 0x1000 && arg->command < 0x1600) {
++		static int banks, sequences;
++		volatile unsigned char *tx = (volatile unsigned char *)0xb000f180;
++		const char *tag = "\nBNSD ";
++		int i, shift, result = 0;
++		while (*tag) *tx = *tag++;
++		for (i = 0; i < 5; i++) {
++			u32 word = i ? (u32)arg->args[i - 1] : arg->command;
++			for (shift = 28; shift >= 0; shift -= 4)
++				*tx = "0123456789abcdef"[(word >> shift) & 15];
++			*tx = ' ';
++		}
++		*tx = '\n';
++		if (arg->command == 0x1210) banks = sequences = 0;
++		if (arg->command == 0x1040) result = banks++;
++		if (arg->command == 0x1050) result = sequences++;
++		carg->result = result;
++		carg->endfunc(carg->efarg, result);
++		return 0;
++	}
++	{
++		int i;
++		rpcBuffer[0] = arg->command;
++		for (i = 1; i < 16; ++i)
++			rpcBuffer[i] = arg->args[i - 1];
++	}
++	if (SifCallRpc(&sdrsif, arg->command, SIF_RPC_M_NOWAIT, rpcBuffer, 64,
++			rpcResultBuffer, 16, soundCallback, carg) < 0)
++		return -SIF_RPCE_SENDP;
++	return 0;
+ }
+ 
